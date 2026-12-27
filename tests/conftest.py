@@ -1,8 +1,5 @@
-import io
 import os
 import subprocess
-import urllib.request as urllib
-import zipfile
 from pathlib import Path
 from typing import Any
 
@@ -21,7 +18,7 @@ db: StandardDatabase
 adbnx_adapter: ADBNX_Adapter
 imdb_adbnx_adapter: ADBNX_Adapter
 grid_adbnx_adapter: ADBNX_Adapter
-football_adbnx_adapter: ADBNX_Adapter
+davis_adbnx_adapter: ADBNX_Adapter
 
 
 def pytest_addoption(parser: Any) -> None:
@@ -51,11 +48,11 @@ def pytest_configure(config: Any) -> None:
         con["dbName"], con["username"], con["password"], verify=True
     )
 
-    global adbnx_adapter, imdb_adbnx_adapter, grid_adbnx_adapter, football_adbnx_adapter
+    global adbnx_adapter, imdb_adbnx_adapter, grid_adbnx_adapter, davis_adbnx_adapter
     adbnx_adapter = ADBNX_Adapter(db)
     imdb_adbnx_adapter = ADBNX_Adapter(db, IMDB_ADBNX_Controller())
     grid_adbnx_adapter = ADBNX_Adapter(db, Grid_ADBNX_Controller())
-    football_adbnx_adapter = ADBNX_Adapter(db, Football_ADBNX_Controller())
+    davis_adbnx_adapter = ADBNX_Adapter(db, Davis_ADBNX_Controller())
 
     if db.has_graph("fraud-detection") is False:
         arango_restore(con, "examples/data/fraud_dump")
@@ -123,15 +120,8 @@ def get_grid_graph(n: int) -> NXGraph:
     return nx.grid_2d_graph(n, n)
 
 
-def get_football_graph() -> NXGraph:
-    url = "http://www-personal.umich.edu/~mejn/netdata/football.zip"
-    sock = urllib.urlopen(url)
-    s = io.BytesIO(sock.read())
-    sock.close()
-    zf = zipfile.ZipFile(s)
-    gml = zf.read("football.gml").decode()
-    gml_list = gml.split("\n")[1:]
-    return nx.parse_gml(gml_list)
+def get_davis_graph() -> NXGraph:
+    return nx.davis_southern_women_graph()
 
 
 class IMDB_ADBNX_Controller(ADBNX_Controller):
@@ -157,7 +147,7 @@ class Grid_ADBNX_Controller(ADBNX_Controller):
         return adb_v_key
 
 
-class Football_ADBNX_Controller(ADBNX_Controller):
+class Davis_ADBNX_Controller(ADBNX_Controller):
     def _keyify_networkx_node(
         self, i: int, nx_node_id: NxId, nx_node: NxData, col: str
     ) -> str:

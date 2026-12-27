@@ -9,10 +9,10 @@ from adbnx_adapter.typings import ArangoMetagraph, Json, NxData, NxId
 
 from .conftest import (
     adbnx_adapter,
+    davis_adbnx_adapter,
     db,
-    football_adbnx_adapter,
+    get_davis_graph,
     get_drivers_graph,
-    get_football_graph,
     get_grid_graph,
     get_likes_graph,
     grid_adbnx_adapter,
@@ -186,19 +186,19 @@ def test_adb_graph_to_nx(
             {"overwrite": True},
         ),
         (
-            football_adbnx_adapter,
-            "Football",
-            get_football_graph(),
+            davis_adbnx_adapter,
+            "Davis",
+            get_davis_graph(),
             [
                 {
-                    "edge_collection": "played",
-                    "from_vertex_collections": ["Football_Team"],
-                    "to_vertex_collections": ["Football_Team"],
+                    "edge_collection": "attended",
+                    "from_vertex_collections": ["Davis_Node"],
+                    "to_vertex_collections": ["Davis_Node"],
                 }
             ],
             None,
             True,
-            {"batch_size": 300, "on_duplicate": "replace"},
+            {"batch_size": 40, "on_duplicate": "replace"},
         ),
     ],
 )
